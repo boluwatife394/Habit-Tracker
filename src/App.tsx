@@ -1,12 +1,14 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { HabitForm } from "./components/HabitForm";
 import { HabitList } from "./components/HabitList";
 import { Header } from "./components/Header";
+import { LoginPage, type UserProfile } from "./components/LoginPage";
 import { HabitProvider } from "./context/HabitProvider";
 import { addWeeks, eachDayOfInterval, endOfWeek, startOfWeek } from "date-fns";
 
 export default function App() {
   const [weekOffset, setWeekOffset] = useState(0);
+  const [user, setUser] = useState<UserProfile | null>(getStoredUser);
 
   const week = addWeeks(new Date(), weekOffset);
   const visibleDates = eachDayOfInterval({
@@ -14,28 +16,41 @@ export default function App() {
     end: endOfWeek(week, { weekStartsOn: 1 }),
   });
 
-  useEffect(() => {
-    function handler() {
-      console.log(weekOffset);
-    }
-    document.addEventListener("click", handler);
+  function handleLogin(profile: UserProfile) {
+    localStorage.setItem("HabitTrackerUser", JSON.stringify(profile));
+    setUser(profile);
+  }
 
-    return () => {
-      document.removeEventListener("click", handler);
-    };
-  }, [weekOffset]);
+  function handleLogout() {
+    localStorage.removeItem("HabitTrackerUser");
+    setUser(null);
+  }
+
+  if (!user) return <LoginPage onLogin={handleLogin} />;
 
   return (
     <div className="max-w-2xl mx-auto p-4 flex flex-col gap-4">
-      <HabitProvider>
+      <HabitProvider storageKey={`Habits-${user.email}`}>
         <Header
           visibleDates={visibleDates}
           onNext={() => setWeekOffset((o) => o + 1)}
           onPrev={() => setWeekOffset((o) => o - 1)}
+          user={user}
+          onLogout={handleLogout}
         />
         <HabitForm />
         <HabitList visibleDates={visibleDates} />
       </HabitProvider>
     </div>
   );
+}
+
+function getStoredUser(): UserProfile | null {
+  try {
+    const storedUser = localStorage.getItem("HabitTrackerUser");
+    return storedUser ? JSON.parse(storedUser) : null;
+  } catch {
+    localStorage.removeItem("HabitTrackerUser");
+    return null;
+  }
 }

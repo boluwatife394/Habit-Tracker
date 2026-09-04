@@ -40,9 +40,12 @@ function HabitItem({ habit, visibleDates }: HabitItemProps) {
       <div className="flex items-center justify-between">
         <div className="flex gap-3 items-center">
           <span className="font-medium">{habit.name}</span>
-          {streak !== 0 && (
-            <span className="text-sm text-amber-400">🔥 {streak}</span>
-          )}
+          <span
+            className="text-sm text-amber-400"
+            aria-label={`${streak} day streak`}
+          >
+            🔥 {streak} day streak
+          </span>
         </div>
         <Button
           onClick={() => deleteHabit(habit.id)}
@@ -76,7 +79,10 @@ function HabitItem({ habit, visibleDates }: HabitItemProps) {
 
 function getStreak(completions: Date[]) {
   let streak = 0;
-  let date = new Date();
+  const today = new Date();
+  let date = completions.some((completion) => isSameDay(completion, today))
+    ? today
+    : subDays(today, 1);
 
   while (completions.some((c) => isSameDay(c, date))) {
     streak++;

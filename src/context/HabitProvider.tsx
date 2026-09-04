@@ -5,10 +5,11 @@ import { useLocalStorage } from "../hooks/useLocalStorage";
 
 type HabitProviderProps = {
   children: ReactNode;
+  storageKey: string;
 };
 
-export function HabitProvider({ children }: HabitProviderProps) {
-  const [habits, setHabits] = useLocalStorage<Habit[]>("Habits", []);
+export function HabitProvider({ children, storageKey }: HabitProviderProps) {
+  const [habits, setHabits] = useLocalStorage<Habit[]>(storageKey, []);
 
   function addHabit(name: string) {
     setHabits((curr) => [
